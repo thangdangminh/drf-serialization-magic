@@ -1,6 +1,6 @@
 ### RenderSerialization
 ```py
-# model user
+# myapp/models.py
 from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
@@ -8,9 +8,9 @@ class User(AbstractUser):
 ```
 
 ```py
-# serializers.py
+# myapp/serializers.py
 from rest_framework import serializers
-from drf_serialization_magic.models import User
+from myapp.models import User
 
 
 class UserInformationSerializer(serializers.ModelSerializer):
@@ -28,7 +28,7 @@ class UserInformationSerializer(serializers.ModelSerializer):
 ```py
 from rest_framework.decorators import api_view
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 
 @api_view(http_method_names=["GET"])
@@ -53,8 +53,8 @@ API response
 ```py
 from drf_serialization_magic import RenderSerialization
 from rest_framework.viewsets import GenericViewSet
-from drf_serialization_magic.models import User
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.models import User
+from myapp.serializers import UserInformationSerializer
 
 
 # ...
@@ -76,7 +76,7 @@ API response
   "count": 2, 
   "next": null, 
   "previous": null,
-  "data": [
+  "results": [
     {
       "id": 1,
       "email": "tom_hiddleston@gmail.com",
@@ -96,7 +96,7 @@ API response
 ```py
 from rest_framework.views import APIView
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 
 class UserAPIView(APIView):
@@ -107,13 +107,13 @@ class UserAPIView(APIView):
 
 ### ValidateSerialization
 
-* When validating body data(`POST` method)
+* When validating body data (`POST` method)
 
 ```py
 from rest_framework.views import APIView
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 
 
 # combination usage
@@ -121,7 +121,7 @@ class UserAPIView(APIView):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="body")
     def create(self, request, data):
-        # data object is validated
+        # data is the validated data
         # the default will use key `data`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.create(**data)
@@ -143,7 +143,7 @@ Accept: */*
 
 ```
 
-API response (422 HTTP status's code)
+API response (422 HTTP status code)
 
 ```json
 {
@@ -164,8 +164,8 @@ API response (422 HTTP status's code)
 
 ```py
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 from rest_framework.viewsets import GenericViewSet
 
 
@@ -175,8 +175,8 @@ class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="query")
     def list(self, request, query):
-        # data dict is validated
-        # the default will use key `data`, if you want to use another key,
+        # query is the validated data
+        # the default will use key `query`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.filter(username=query["username"])
         return user
@@ -187,7 +187,7 @@ API call
 GET /api/users?email=chris_evans HTTP/1.1
 ```
 
-API response(422 HTTP status's code)
+API response(422 HTTP status code)
 
 ```json
 {
@@ -203,13 +203,18 @@ API response(422 HTTP status's code)
 }
 ```
 
-Accept list query params lookup:
+Accept list query params lookup, with a `ListField`:
+
+```py
+# myapp/serializers.py
+class UserListLookUpSerializer(serializers.Serializer):
+    username = serializers.ListField(child=serializers.CharField())
+```
 
 ```py
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserListLookUpSerializer, UserInformationSerializer
-    
-from drf_serialization_magic.models import User
+from myapp.serializers import UserListLookUpSerializer, UserInformationSerializer
+from myapp.models import User
 from rest_framework.viewsets import GenericViewSet
 
 
@@ -219,7 +224,7 @@ class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserListLookUpSerializer, location="query")
     def list(self, request, query):
-        # query dict is validated
+        # query is the validated data
         # the default will use key `query`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.filter(username__in=query["username"])
@@ -239,7 +244,7 @@ API response
   "count": 2, 
   "next": null, 
   "previous": null,
-  "data": [
+  "results": [
     {
       "id": 1,
       "email": "tom_hiddleston@gmail.com",

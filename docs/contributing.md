@@ -16,3 +16,23 @@ To contribute to DRF Serialization Magic, please do the following steps:
 
 
 [github]: https://github.com/tkppro/drf-serialization-magic
+
+# Running the tests
+
+```bash
+$ pip install -r requirements-dev.txt
+$ pytest
+```
+
+# Releasing
+
+* Bump `__version__` in `drf_serialization_magic/__init__.py` and update `CHANGELOG.md`
+* Build and upload the package:
+
+```bash
+$ python -m build
+$ twine check dist/*
+$ twine upload dist/*
+```
+
+* Tag the version: `git tag -a <version> -m 'version <version>' && git push --tags`

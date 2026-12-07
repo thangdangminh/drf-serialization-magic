@@ -5,7 +5,7 @@
 ```py
 from rest_framework.decorators import api_view
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 
 @api_view(http_method_names=["GET"])
@@ -20,8 +20,8 @@ def get_user_func_view(request):
 ```py
 from drf_serialization_magic import RenderSerialization
 from rest_framework.viewsets import GenericViewSet
-from drf_serialization_magic.models import User
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.models import User
+from myapp.serializers import UserInformationSerializer
 # ...
 
 
@@ -40,7 +40,7 @@ class UserViewSet(GenericViewSet):
 ```py
 from rest_framework.views import APIView
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 
 class UserAPIView(APIView):
@@ -51,13 +51,13 @@ class UserAPIView(APIView):
 
 **ValidateSerialization**
 
-* When validating body data(`POST` method)
+* When validating body data (`POST` method)
 
 ```py
 from rest_framework.views import APIView
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 
 
 # combination usage
@@ -65,7 +65,7 @@ class UserAPIView(APIView):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="body")
     def create(self, request, data):
-        # data object is validated
+        # data is the validated data
         # the default will use key `data`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.create(**data)
@@ -77,8 +77,8 @@ class UserAPIView(APIView):
 
 ```py
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 from rest_framework.viewsets import GenericViewSet
 
 
@@ -88,8 +88,8 @@ class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="query")
     def list(self, request, query):
-        # data dict is validated
-        # the default will use key `data`, if you want to use another key,
+        # query is the validated data
+        # the default will use key `query`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.filter(username=query["username"])
         return user

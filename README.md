@@ -1,5 +1,7 @@
 # DRF Serialization Magic
 
+[![Tests](https://github.com/tkppro/drf-serialization-magic/actions/workflows/tests.yml/badge.svg)](https://github.com/tkppro/drf-serialization-magic/actions/workflows/tests.yml)
+
 **A collection of useful Decorators to DRY up your Django Rest Framework project when working with Serializers**
 
 Full documentation on [read the docs](https://drf-serialization-magic.readthedocs.io/en/latest/)
@@ -12,9 +14,9 @@ and maintain consistency in your project.
 
 ## Requirements
 
-- Python (>= 3.7)
-- [Django](https://github.com/django/django) (>= 3.0)
-- [Django REST Framework](https://github.com/tomchristie/django-rest-framework) (> 3.11)
+- Python (>= 3.10)
+- [Django](https://github.com/django/django) (>= 4.2)
+- [Django REST Framework](https://github.com/encode/django-rest-framework) (>= 3.14)
 
 ## Installation
 
@@ -26,10 +28,10 @@ $ pip install drf-serialization-magic
 
 ## Basic Usage
 
-**RenderSerialization**
+The examples below use this model and serializer from your own app:
 
 ```py
-# model user
+# myapp/models.py
 from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
@@ -37,9 +39,9 @@ class User(AbstractUser):
 ```
 
 ```py
-# serializers.py
+# myapp/serializers.py
 from rest_framework import serializers
-from drf_serialization_magic.models import User
+from myapp.models import User
 
 class UserInformationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField()
@@ -50,12 +52,17 @@ class UserInformationSerializer(serializers.ModelSerializer):
         fields = ["id", "email", "username"]
 ```
 
+**RenderSerialization**
+
+Return a model instance, a `QuerySet`, a list or a dict from your view,
+and `RenderSerialization` serializes (and paginates) it for you.
+
 - With `@api_view` decorator function
 
 ```py
 from rest_framework.decorators import api_view
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 @api_view(http_method_names=["GET"])
 @RenderSerialization(serializer_cls=UserInformationSerializer)
@@ -80,9 +87,8 @@ API response
 ```py
 from drf_serialization_magic import RenderSerialization
 from rest_framework.viewsets import GenericViewSet
-from drf_serialization_magic.models import User
-from drf_serialization_magic.serializers import UserInformationSerializer
-# ...
+from myapp.models import User
+from myapp.serializers import UserInformationSerializer
 
 
 class UserViewSet(GenericViewSet):
@@ -94,14 +100,15 @@ class UserViewSet(GenericViewSet):
         return self.get_queryset()
 ```
 
-API response
+API response, using the paginator from `REST_FRAMEWORK["DEFAULT_PAGINATION_CLASS"]`
+(`PageNumberPagination` here):
 
 ```json
 {
   "count": 2,
   "next": null,
   "previous": null,
-  "data": [
+  "results": [
     {
       "id": 1,
       "email": "tom_hiddleston@gmail.com",
@@ -116,12 +123,23 @@ API response
 }
 ```
 
+When pagination is not configured, all items are returned under the `data` key:
+
+```json
+{
+  "data": [
+    { "id": 1, "email": "tom_hiddleston@gmail.com", "username": "tom_hiddleston" },
+    { "id": 2, "email": "chris_hemsworth@gmail.com", "username": "chris_hemsworth" }
+  ]
+}
+```
+
 - With `APIView` class
 
 ```py
 from rest_framework.views import APIView
 from drf_serialization_magic import RenderSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
+from myapp.serializers import UserInformationSerializer
 
 
 class UserAPIView(APIView):
@@ -132,21 +150,24 @@ class UserAPIView(APIView):
 
 **ValidateSerialization**
 
-- When validating body data(`POST` method)
+Validates the request body or query params with a serializer, then passes
+`serializer.validated_data` to your view as a keyword argument.
+
+- When validating body data (`POST` method)
 
 ```py
-from rest_framework.views import APIView
+from rest_framework.viewsets import GenericViewSet
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 
 
 # combination usage
-class UserAPIView(APIView):
+class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="body")
     def create(self, request, data):
-        # data object is validated
+        # data is the validated data
         # the default will use key `data`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.create(**data)
@@ -169,7 +190,7 @@ Accept: */*
 
 ```
 
-API response (422 HTTP status's code)
+API response (422 HTTP status code)
 
 ```json
 {
@@ -187,8 +208,8 @@ API response (422 HTTP status's code)
 
 ```py
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserInformationSerializer
-from drf_serialization_magic.models import User
+from myapp.serializers import UserInformationSerializer
+from myapp.models import User
 from rest_framework.viewsets import GenericViewSet
 
 
@@ -198,8 +219,8 @@ class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserInformationSerializer, location="query")
     def list(self, request, query):
-        # data dict is validated
-        # the default will use key `data`, if you want to use another key,
+        # query is the validated data
+        # the default will use key `query`, if you want to use another key,
         # pass argument to_key="something" in ValidateSerialization
         user = User.objects.filter(username=query["username"])
         return user
@@ -211,7 +232,7 @@ API call
 GET /api/users?email=chris_evans HTTP/1.1
 ```
 
-API response(422 HTTP status's code)
+API response (422 HTTP status code)
 
 ```json
 {
@@ -225,13 +246,18 @@ API response(422 HTTP status's code)
 }
 ```
 
-Accept list query params lookup:
+Accept list query params lookup, with a `ListField`:
+
+```py
+# myapp/serializers.py
+class UserListLookUpSerializer(serializers.Serializer):
+    username = serializers.ListField(child=serializers.CharField())
+```
 
 ```py
 from drf_serialization_magic import RenderSerialization, ValidateSerialization
-from drf_serialization_magic.serializers import UserListLookUpSerializer, UserInformationSerializer
-    
-from drf_serialization_magic.models import User
+from myapp.serializers import UserListLookUpSerializer, UserInformationSerializer
+from myapp.models import User
 from rest_framework.viewsets import GenericViewSet
 
 
@@ -241,9 +267,6 @@ class UserViewSet(GenericViewSet):
     @RenderSerialization(serializer_cls=UserInformationSerializer)
     @ValidateSerialization(serializer_cls=UserListLookUpSerializer, location="query")
     def list(self, request, query):
-        # query dict is validated
-        # the default will use key `query`, if you want to use another key,
-        # pass argument to_key="something" in ValidateSerialization
         user = User.objects.filter(username__in=query["username"])
         return user
 ```
@@ -261,7 +284,7 @@ API response
   "count": 2,
   "next": null,
   "previous": null,
-  "data": [
+  "results": [
     {
       "id": 1,
       "email": "tom_hiddleston@gmail.com",
@@ -276,13 +299,32 @@ API response
 }
 ```
 
+**Validation errors**
+
+A `ValidationError` raised inside a decorated view is returned in the same format.
+`raise ValidationError("Something is wrong")` gives:
+
+```json
+{
+  "errors": [{ "field": "non_field_errors", "detail": ["Something is wrong"] }],
+  "message": "Validation Error!"
+}
+```
+
+Use `error_messages="..."` to change the message and `error_status=400` to change the status code.
+
 ## Testing
+
+```bash
+$ pip install -r requirements-dev.txt
+$ pytest
+```
 
 Tested with:
 
-- Python (>= 3.9)
-- [Django](https://github.com/django/django) (>= 3.1)
-- [Django REST Framework](https://github.com/tomchristie/django-rest-framework) (> 3.11)
+- Python (3.10 - 3.13)
+- [Django](https://github.com/django/django) (4.2, 5.2)
+- [Django REST Framework](https://github.com/encode/django-rest-framework) (>= 3.14)
 
 
 ## Support
