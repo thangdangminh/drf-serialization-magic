@@ -19,7 +19,7 @@
 - `ValidateSerialization` raises `ImproperlyConfigured` without `serializer_cls`.
 - `location="header"` is deprecated in favour of `location="query"`.
 - The example `models` and `serializers` modules were removed from the package.
-- Requires Python >= 3.9, Django >= 4.2 and Django REST Framework >= 3.14.
+- Requires Python >= 3.10, Django >= 4.2 and Django REST Framework >= 3.14.
 
 ### Added
 - `error_status` parameter to change the validation error status code (default `422`).

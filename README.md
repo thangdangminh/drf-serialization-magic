@@ -14,7 +14,7 @@ and maintain consistency in your project.
 
 ## Requirements
 
-- Python (>= 3.9)
+- Python (>= 3.10)
 - [Django](https://github.com/django/django) (>= 4.2)
 - [Django REST Framework](https://github.com/encode/django-rest-framework) (>= 3.14)
 
@@ -322,7 +322,7 @@ $ pytest
 
 Tested with:
 
-- Python (3.9 - 3.13)
+- Python (3.10 - 3.13)
 - [Django](https://github.com/django/django) (4.2, 5.2)
 - [Django REST Framework](https://github.com/encode/django-rest-framework) (>= 3.14)
 

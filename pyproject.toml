@@ -9,7 +9,7 @@ description = "Open library for Django Rest Framework to reduce the duplication 
 readme = "README.md"
 license = "BSD-2-Clause"
 authors = [{ name = "Thang Dang Minh", email = "thangdangdev@gmail.com" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "Django>=4.2",
     "djangorestframework>=3.14",
@@ -24,7 +24,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -46,3 +45,4 @@ include = ["drf_serialization_magic*"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"
 testpaths = ["tests"]
+pythonpath = ["."]
