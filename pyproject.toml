@@ -1,3 +1,48 @@
 [build-system]
-requires = ['setuptools>=42']
-build-backend = 'setuptools.build_meta'
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drf-serialization-magic"
+dynamic = ["version"]
+description = "Open library for Django Rest Framework to reduce the duplication of code when working with Serializer"
+readme = "README.md"
+license = "BSD-2-Clause"
+authors = [{ name = "Thang Dang Minh", email = "thangdangdev@gmail.com" }]
+requires-python = ">=3.9"
+dependencies = [
+    "Django>=4.2",
+    "djangorestframework>=3.14",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.urls]
+Homepage = "https://github.com/tkppro/drf-serialization-magic"
+Documentation = "https://drf-serialization-magic.readthedocs.io/en/latest/"
+Issues = "https://github.com/tkppro/drf-serialization-magic/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "drf_serialization_magic.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["drf_serialization_magic*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
